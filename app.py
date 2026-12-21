@@ -65,6 +65,11 @@ BUSINESS = {
 }
 
 # ---------------------------------------------------------------------------
+# 🔑 GEMINI API KEY (यहाँ अपनी असली Key डालें)
+# ---------------------------------------------------------------------------
+GEMINI_API_KEY = "AIzaSy...यहाँ_अपनी_असली_Gemini_API_Key_डालें"
+
+# ---------------------------------------------------------------------------
 # HEADER
 # ---------------------------------------------------------------------------
 st.markdown(
@@ -77,14 +82,17 @@ st.markdown(
 )
 
 # ---------------------------------------------------------------------------
-# GOOGLE SHEET SETUP
+# GOOGLE SHEET SETUP (FIXED SCOPES)
 # ---------------------------------------------------------------------------
 def get_gsheet():
     try:
         creds_dict = st.secrets["gcp_service_account"]
         creds = Credentials.from_service_account_info(
             creds_dict,
-            scopes=["https://www.googleapis.com/auth/spreadsheets"]
+            scopes=[
+                "https://www.googleapis.com/auth/spreadsheets",
+                "https://www.googleapis.com/auth/drive"
+            ]
         )
         client = gspread.authorize(creds)
         sheet = client.open("SK_Financial_Enquiries").sheet1
@@ -162,17 +170,13 @@ with tab1:
 with tab2:
     st.subheader("💬 AI से चैट करें")
 
-    # API Key Setting (expandable)
-    with st.expander("🔑 Google Gemini API Key Settings"):
-        api_key = st.text_input("अपनी Google Gemini API Key यहाँ डालें", type="password")
-        st.caption("API Key यहाँ से लें: https://aistudio.google.com/app/apikey")
+    # API Key अब सीधे कोड से ले रहे हैं
+    api_key = GEMINI_API_KEY
 
-    # Setup AI if key provided
     if api_key:
         genai.configure(api_key=api_key)
         model = genai.GenerativeModel("gemini-pro")
 
-        # System prompt
         system_prompt = f"""
         आप {BUSINESS['name']} के एक विनम्र और सहायक डिजिटल असिस्टेंट हैं।
         संस्थापक: {BUSINESS['founder']}
@@ -190,19 +194,16 @@ with tab2:
         - अधिक जानकारी के लिए फोन नंबर और पता दें।
         """
 
-        # Initialize chat history
         if "chat_history" not in st.session_state:
             st.session_state.chat_history = [
                 {"role": "assistant",
                  "content": f"नमस्ते! 🙏 {BUSINESS['name']} में आपका स्वागत है। मैं आपकी क्या मदद कर सकता हूँ?"}
             ]
 
-        # Show chat history
         for msg in st.session_state.chat_history:
             with st.chat_message(msg["role"]):
                 st.markdown(msg["content"])
 
-        # User input
         if prompt := st.chat_input("अपना प्रश्न लिखें..."):
             st.session_state.chat_history.append({"role": "user", "content": prompt})
             with st.chat_message("user"):
@@ -217,7 +218,7 @@ with tab2:
 
             st.session_state.chat_history.append({"role": "assistant", "content": reply})
     else:
-        st.info("👆 कृपया ऊपर 'Google Gemini API Key Settings' में अपनी API Key डालें, फिर चैट शुरू करें।")
+        st.info("👆 API Key सेट नहीं है। कृपया कोड में GEMINI_API_KEY डालें।")
 
 # ---------------------------------------------------------------------------
 # OFFICE PHOTO SECTION
