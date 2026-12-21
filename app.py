@@ -12,37 +12,37 @@ st.set_page_config(
 )
 
 # ---------------------------------------------------------------------------
-# CUSTOM CSS - फक्त मुख्य नाव दिसण्यासाठी आणि चॅट सुंदर दिसण्यासाठी
+# CUSTOM CSS
 # ---------------------------------------------------------------------------
 st.markdown(
     """
     <style>
-    /* साईडबार लपवा */
+    /* Hide sidebar */
     [data-testid="stSidebar"] { display: none; }
     
-    /* मुख्य भाग मध्यभागी आणि स्वच्छ */
+    /* Center main content */
     .block-container {
         max-width: 850px;
-        padding-top: 2rem;
+        padding-top: 1.5rem;
         padding-bottom: 5rem;
     }
     
-    /* हेडर */
+    /* Header */
     .brand-header {
         text-align: center;
-        padding: 1.2rem 0 1.8rem 0;
+        padding: 1rem 0 1.2rem 0;
         border-bottom: 2px solid #e2e8f0;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1rem;
     }
     .brand-header h1 {
         color: #0f2027;
-        font-size: 2.2rem;
+        font-size: 2.3rem;
         font-weight: 800;
         margin: 0;
         letter-spacing: 0.5px;
     }
     
-    /* चॅट मेसेज */
+    /* Chat message */
     .stChatMessage {
         border-radius: 12px;
     }
@@ -52,7 +52,7 @@ st.markdown(
 )
 
 # ---------------------------------------------------------------------------
-# BUSINESS INFORMATION (AI Agent चा मेंदू)
+# BUSINESS INFORMATION
 # ---------------------------------------------------------------------------
 BUSINESS = {
     "name": "SK Financial & Insurance Services",
@@ -62,8 +62,8 @@ BUSINESS = {
     "email": "shivkailashshrivas83@gmail.com",
 }
 
-SERVICES = """
-आमच्या सेवा:
+SERVICES_HINDI = """
+हमारी सेवाएँ:
 1. Commercial New Vehicle Loan (NBFC + Non-NBFC Banks)
 2. Commercial Used Vehicle Loan (NBFC + Non-NBFC Banks)
 3. Car Loan (New & Used)
@@ -74,37 +74,37 @@ SERVICES = """
 """
 
 # ---------------------------------------------------------------------------
-# AI CHATBOT LOGIC (Rule-based + सर्व माहिती)
+# AI CHATBOT LOGIC (HINDI)
 # ---------------------------------------------------------------------------
 def get_bot_response(user_query):
     q = user_query.lower()
     
-    if any(word in q for word in ["नमस्कार", "हॅलो", "hello", "hi", "hey"]):
+    if any(word in q for word in ["नमस्कार", "नमस्ते", "हॅलो", "hello", "hi", "hey"]):
         return (
-            f"नमस्कार! 🙏 {BUSINESS['name']} मध्ये आपले स्वागत आहे. "
-            f"मी आपली कशी मदत करू शकतो? आपण लोन, इन्शुरन्स किंवा RTO बद्दल विचारू शकता."
+            f"नमस्ते! 🙏 {BUSINESS['name']} में आपका स्वागत है। "
+            f"मैं आपकी कैसे मदद कर सकता हूँ? आप लोन, इंश्योरेंस या RTO के बारे में पूछ सकते हैं।"
         )
     
-    if any(word in q for word in ["loan", "लोन", "कर्ज", "vehicle", "गाडी", "car", "truck", "tractor", "equipment"]):
+    if any(word in q for word in ["loan", "लोन", "कर्ज", "vehicle", "गाड़ी", "car", "truck", "tractor", "equipment"]):
         return (
-            f"आम्ही खालील लोन सेवा देतो:\n{SERVICES}\n\n"
-            f"अधिक माहितीसाठी कृपया कॉल करा: {BUSINESS['phones'][0]} / {BUSINESS['phones'][1]}"
+            f"हम निम्नलिखित लोन सेवाएँ देते हैं:\n{SERVICES_HINDI}\n\n"
+            f"अधिक जानकारी के लिए कृपया कॉल करें: {BUSINESS['phones'][0]} / {BUSINESS['phones'][1]}"
         )
     
-    if any(word in q for word in ["insurance", "इन्शुरन्स", "विमा"]):
+    if any(word in q for word in ["insurance", "इंश्योरेंस", "बीमा"]):
         return (
-            "आम्ही सर्व प्रकारच्या General Insurance सेवा देतो (Vehicle, Health, आणि इतर). "
-            f"अधिक माहितीसाठी कॉल करा: {BUSINESS['phones'][0]}"
+            "हम सभी प्रकार की General Insurance सेवाएँ देते हैं (Vehicle, Health, और अन्य)। "
+            f"अधिक जानकारी के लिए कॉल करें: {BUSINESS['phones'][0]}"
         )
     
-    if any(word in q for word in ["rto", "आरटीओ", "rc", "nocar", "noc", "permit", "tax"]):
+    if any(word in q for word in ["rto", "आरटीओ", "rc", "noc", "permit", "tax"]):
         return (
-            "आम्ही सर्व RTO कामे करतो: RC Transfer, NOC, Fitness, Permit, Tax Payment इत्यादी. "
-            f"कृपया संपर्क साधा: {BUSINESS['phones'][0]}"
+            "हम सभी RTO कार्य करते हैं: RC Transfer, NOC, Fitness, Permit, Tax Payment आदि। "
+            f"कृपया संपर्क करें: {BUSINESS['phones'][0]}"
         )
     
-    if any(word in q for word in ["address", "पत्ता", "location", "कुठे", "where", "office"]):
-        return f"आमचा पत्ता: {BUSINESS['address']}"
+    if any(word in q for word in ["address", "पता", "location", "कहाँ", "where", "office"]):
+        return f"हमारा पता: {BUSINESS['address']}"
     
     if any(word in q for word in ["contact", "संपर्क", "phone", "नंबर", "call", "email", "मेल"]):
         return (
@@ -112,25 +112,24 @@ def get_bot_response(user_query):
             f"✉️ ईमेल: {BUSINESS['email']}"
         )
     
-    if any(word in q for word in ["founder", "मालक", "शिवकैलाश", "shivkailash"]):
-        return f"आमचे संस्थापक: {BUSINESS['founder']}"
+    if any(word in q for word in ["founder", "मालिक", "शिवकैलाश", "shivkailash"]):
+        return f"हमारे संस्थापक: {BUSINESS['founder']}"
     
-    if any(word in q for word in ["emi", "हप्ता", "interest", "व्याज"]):
+    if any(word in q for word in ["emi", "हप्ता", "interest", "ब्याज"]):
         return (
-            "EMI आणि व्याजदराबद्दल अचूक माहितीसाठी कृपया आम्हाला कॉल करा: "
+            "EMI और ब्याज दर की सटीक जानकारी के लिए कृपया हमें कॉल करें: "
             f"{BUSINESS['phones'][0]} / {BUSINESS['phones'][1]}"
         )
     
-    # डिफॉल्ट उत्तर
+    # Default response
     return (
-        "माफ करा, मला तुमचा प्रश्न नीट समजला नाही. कृपया लोन, इन्शुरन्स, RTO, पत्ता किंवा संपर्काबद्दल विचारा. "
-        f"किंवा थेट कॉल करा: {BUSINESS['phones'][0]}"
+        "क्षमा करें, मैं आपका प्रश्न ठीक से समझ नहीं पाया। कृपया लोन, इंश्योरेंस, RTO, पता या संपर्क के बारे में पूछें। "
+        f"या सीधे कॉल करें: {BUSINESS['phones'][0]}"
     )
 
 # ---------------------------------------------------------------------------
 # UI
 # ---------------------------------------------------------------------------
-# मुख्य हेडर - फक्त नाव
 st.markdown(
     f"""
     <div class="brand-header">
@@ -140,35 +139,33 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# चॅट इतिहास तयार करा
 if "messages" not in st.session_state:
     st.session_state.messages = [
         {
             "role": "assistant",
             "content": (
-                f"नमस्कार! 🙏 {BUSINESS['name']} मध्ये आपले स्वागत आहे.\n\n"
-                "मी आपला डिजिटल सहाय्यक आहे. आपण खालील विषयांबद्दल विचारू शकता:\n"
-                "- वाहन लोन (Commercial, Car, Tractor, Equipment)\n"
-                "- General Insurance\n"
-                "- RTO सेवा\n"
-                "- पत्ता आणि संपर्क माहिती"
+                f"नमस्ते! 🙏 {BUSINESS['name']} में आपका स्वागत है।\n\n"
+                "मैं आपका डिजिटल सहायक हूँ। आप निम्नलिखित विषयों के बारे में पूछ सकते हैं:\n"
+                "- वाहन लोन (Commercial New/Used, Car, Tractor, Equipment)\n"
+                "- General Insurance (Vehicle, Health, आदि)\n"
+                "- RTO सेवाएँ (RC Transfer, NOC, Fitness, Permit, Tax)\n"
+                "- पता और संपर्क जानकारी\n\n"
+                "कृपया नीचे बॉक्स में अपना प्रश्न लिखें 👇"
             ),
         }
     ]
 
-# जुने मेसेज दाखवा
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
-# नवीन इनपुट
-if prompt := st.chat_input("तुमचा प्रश्न येथे लिहा..."):
+if prompt := st.chat_input("अपना प्रश्न यहाँ लिखें..."):
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
     
     with st.chat_message("assistant"):
-        with st.spinner("विचार करत आहे..."):
+        with st.spinner("सोच रहा हूँ..."):
             time.sleep(0.5)
             response = get_bot_response(prompt)
         st.markdown(response)
