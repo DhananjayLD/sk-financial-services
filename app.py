@@ -66,11 +66,6 @@ BUSINESS = {
 }
 
 # ---------------------------------------------------------------------------
-# 🔑 GEMINI API KEY (यहाँ अपनी असली Key डालें)
-# ---------------------------------------------------------------------------
-GEMINI_API_KEY = "AIzaSy...यहाँ_अपनी_असली_Gemini_API_Key_डालें"
-
-# ---------------------------------------------------------------------------
 # HEADER
 # ---------------------------------------------------------------------------
 st.markdown(
@@ -83,7 +78,7 @@ st.markdown(
 )
 
 # ---------------------------------------------------------------------------
-# GOOGLE SHEET SETUP (FIXED SCOPES)
+# GOOGLE SHEET SETUP
 # ---------------------------------------------------------------------------
 def get_gsheet():
     try:
@@ -188,8 +183,20 @@ with tab2:
     - अधिक जानकारी के लिए फोन नंबर और पता दें।
     """
 
-    # नया SDK: genai.Client से बनाएं
-    client = genai.Client(api_key=GEMINI_API_KEY)
+    # 🔑 API Key को Secrets से पढ़ें और साफ करें
+    raw_key = st.secrets.get("GEMINI_API_KEY", "")
+    api_key = raw_key.strip().replace("\n", "").replace("\r", "")
+
+    if not api_key:
+        st.error("⚠️ GEMINI_API_KEY Secrets में सेट नहीं है। कृपया Settings → Secrets में Key डालें।")
+        st.stop()
+
+    if not api_key.isascii():
+        st.error("⚠️ API Key में गैर-ASCII अक्षर हैं (जैसे चीनी या अदृश्य वर्ण)। कृपया Secrets में Key को फिर से कॉपी-पेस्ट करें।")
+        st.stop()
+
+    # नया SDK क्लाइंट
+    client = genai.Client(api_key=api_key)
 
     if "chat_history" not in st.session_state:
         st.session_state.chat_history = [
