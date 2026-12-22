@@ -1,254 +1,239 @@
 import streamlit as st
-import gspread
-from google.oauth2.service_account import Credentials
-from google import genai
-from google.genai import types
-from datetime import datetime
-import os
 
-# ---------------------------------------------------------------------------
-# PAGE CONFIG
-# ---------------------------------------------------------------------------
+# ---------- पेज कॉन्फिग ----------
 st.set_page_config(
-    page_title="SK Financial & Insurance Services",
-    page_icon="💼",
+    page_title="Raajam AI Digital Biz | Digital Marketing Services",
+    page_icon="🚀",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
 
-# ---------------------------------------------------------------------------
-# CUSTOM CSS
-# ---------------------------------------------------------------------------
-st.markdown(
-    """
-    <style>
-    [data-testid="stSidebar"] { display: none; }
-    .block-container {
-        max-width: 950px;
-        padding-top: 1.5rem;
-        padding-bottom: 5rem;
+# ---------- कस्टम CSS ----------
+st.markdown("""
+<style>
+    /* मुख्य फॉन्ट आणि रंग */
+    html, body, [class*="css"] {
+        font-family: 'Segoe UI', 'Poppins', sans-serif;
     }
-    .brand-header {
+    .main {
+        background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    }
+    /* हिरो सेक्शन */
+    .hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 60px 40px;
+        border-radius: 20px;
+        color: white;
         text-align: center;
-        padding: 1rem 0 1.2rem 0;
-        border-bottom: 2px solid #e2e8f0;
-        margin-bottom: 1rem;
+        box-shadow: 0 10px 40px rgba(102,126,234,0.4);
+        margin-bottom: 30px;
     }
-    .brand-header h1 {
-        color: #0f2027;
-        font-size: 2.3rem;
+    .hero h1 {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+        letter-spacing: -1px;
+    }
+    .hero p {
+        font-size: 1.3rem;
+        opacity: 0.95;
+    }
+    /* सर्व्हिस कार्ड */
+    .service-card {
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 16px;
+        padding: 28px 20px;
+        text-align: center;
+        transition: transform 0.3s, box-shadow 0.3s;
+        height: 100%;
+    }
+    .service-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 30px rgba(102,126,234,0.35);
+        border-color: #667eea;
+    }
+    .service-card .icon {
+        font-size: 2.5rem;
+        margin-bottom: 12px;
+    }
+    .service-card h3 {
+        color: #ffffff;
+        font-size: 1.15rem;
+        margin-bottom: 8px;
+    }
+    .service-card p {
+        color: #c9c9e0;
+        font-size: 0.9rem;
+    }
+    /* स्टॅट बॉक्स */
+    .stat-box {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 16px;
+        padding: 30px 20px;
+        text-align: center;
+        color: white;
+        box-shadow: 0 8px 25px rgba(102,126,234,0.3);
+    }
+    .stat-box h2 {
+        font-size: 2.5rem;
         font-weight: 800;
         margin: 0;
     }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+    .stat-box p {
+        font-size: 1rem;
+        opacity: 0.9;
+        margin-top: 5px;
+    }
+    /* फूटर */
+    .footer {
+        background: rgba(0,0,0,0.3);
+        border-radius: 16px;
+        padding: 25px;
+        text-align: center;
+        color: #aaa;
+        margin-top: 40px;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    /* बटन */
+    .stButton>button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 12px 36px;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    .stButton>button:hover {
+        opacity: 0.9;
+        box-shadow: 0 6px 20px rgba(102,126,234,0.5);
+    }
+</style>
+""", unsafe_allow_html=True)
 
-# ---------------------------------------------------------------------------
-# BUSINESS INFORMATION
-# ---------------------------------------------------------------------------
-BUSINESS = {
-    "name": "SK Financial & Insurance Services",
-    "founder": "Mr. ShivKailash Shrivas",
-    "address": "Infront of SBI Bank, Nari Road, Teka Naka, Nagpur",
-    "phones": ["7767866654", "9325299666"],
-    "email": "shivkailashshrivas83@gmail.com",
-    "services": """
-    1. Commercial New Vehicle Loan (NBFC + Non-NBFC Banks)
-    2. Commercial Used Vehicle Loan (NBFC + Non-NBFC Banks)
-    3. Car Loan (New & Used)
-    4. Equipment Loan (Construction, Agricultural, Industrial)
-    5. Tractor Loan (New & Used)
-    6. General Insurance (Vehicle, Health, Other)
-    7. RTO Services (RC Transfer, NOC, Fitness, Permit, Tax Payment)
-    """,
-}
+# ---------- हिरो सेक्शन ----------
+st.markdown("""
+<div class="hero">
+    <h1>🚀 Raajam AI Digital Biz</h1>
+    <p>सर्व डिजिटल सेवा एकाच ठिकाणी — तुमच्या व्यवसायाला ऑनलाइन यशाच्या शिखरावर नेऊ</p>
+</div>
+""", unsafe_allow_html=True)
 
-# ---------------------------------------------------------------------------
-# HEADER
-# ---------------------------------------------------------------------------
-st.markdown(
-    f"""
-    <div class="brand-header">
-        <h1>💼 {BUSINESS['name']}</h1>
+# ---------- स्टॅट्स ----------
+col1, col2, col3 = st.columns(3)
+with col1:
+    st.markdown("""
+    <div class="stat-box">
+        <h2>2+</h2>
+        <p>वर्षांचा डिजिटल मार्केटिंग अनुभव</p>
     </div>
-    """,
-    unsafe_allow_html=True,
-)
+    """, unsafe_allow_html=True)
+with col2:
+    st.markdown("""
+    <div class="stat-box">
+        <h2>400+</h2>
+        <p>तयार केलेल्या जाहिराती</p>
+    </div>
+    """, unsafe_allow_html=True)
+with col3:
+    st.markdown("""
+    <div class="stat-box">
+        <h2>100%</h2>
+        <p>ग्राहक समाधानाचे लक्ष्य</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-# ---------------------------------------------------------------------------
-# GOOGLE SHEET SETUP
-# ---------------------------------------------------------------------------
-def get_gsheet():
-    try:
-        creds_dict = st.secrets["gcp_service_account"]
-        creds = Credentials.from_service_account_info(
-            creds_dict,
-            scopes=[
-                "https://www.googleapis.com/auth/spreadsheets",
-                "https://www.googleapis.com/auth/drive"
-            ]
-        )
-        client = gspread.authorize(creds)
-        sheet = client.open("SK_Financial_Enquiries").sheet1
-        return sheet
-    except Exception as e:
-        st.warning(f"⚠️ Google Sheet connection failed: {e}")
-        return None
+st.markdown("<br>", unsafe_allow_html=True)
 
-# ---------------------------------------------------------------------------
-# TABS
-# ---------------------------------------------------------------------------
-tab1, tab2 = st.tabs(["📝 Loan ya Insurance ke liye Apply kare", "💬 Chat kare"])
+# ---------- सेवा विभाग ----------
+st.markdown("<h2 style='color:#fff;text-align:center;'>🎯 सर्व डिजिटल सेवा</h2>", unsafe_allow_html=True)
+st.markdown("<p style='color:#aaa;text-align:center;margin-bottom:30px;'>तुमच्या व्यवसायाच्या वाढीसाठी सर्वसमावेशक डिजिटल उपाय</p>", unsafe_allow_html=True)
 
-# ==================== TAB 1: APPLY FORM ====================
-with tab1:
-    st.subheader("🚗 वाहन / लोन / इंश्योरेंस आवेदन फॉर्म")
-    st.write("कृपया नीचे अपनी जानकारी भरें, हमारी टीम आपसे संपर्क करेगी।")
+services = [
+    ("🔍", "SEO ऑप्टिमायझेशन", "Google शोधात तुमची वेबसाइट पहिल्या पानावर आणा."),
+    ("📱", "सोशल मीडिया मार्केटिंग", "Facebook, Instagram, LinkedIn वर ब्रँड वाढवा."),
+    ("💰", "Google Ads (PPC)", "कमी खर्चात जास्त ग्राहक मिळवा, ROI वाढवा."),
+    ("✍️", "कंटेंट मार्केटिंग", "आकर्षक ब्लॉग, व्हिडिओ आणि पोस्ट तयार करा."),
+    ("📧", "ईमेल मार्केटिंग", "ग्राहकांशी थेट संपर्क ठेवा आणि विक्री वाढवा."),
+    ("🎨", "ग्राफिक्स डिझाइन", "प्रभावी जाहिराती आणि ब्रँड साहित्य तयार करा."),
+    ("📊", "अॅनालिटिक्स व रिपोर्टिंग", "डेटावर आधारित निर्णय घ्या, प्रगती ट्रॅक करा."),
+    ("🤖", "AI मार्केटिंग साधने", "AI वापरून मार्केटिंग अधिक स्मार्ट बनवा."),
+]
 
-    with st.form("apply_form", clear_on_submit=True):
-        col1, col2 = st.columns(2)
-        with col1:
-            full_name = st.text_input("आपका पूरा नाम *")
-            mobile = st.text_input("मोबाइल नंबर *")
-            city = st.text_input("शहर", value="Nagpur")
-        with col2:
-            requirement = st.selectbox(
-                "आपको क्या चाहिए? *",
-                ["Loan Required", "Insurance Required", "Loan + Insurance", "RTO Service"]
-            )
-            vehicle_name = st.text_input("कौन सी गाड़ी? (Ex: TATA 407, Car, Tractor)")
-            mfg_year = st.text_input("Manufacturing Year (Ex: 2020)")
+cols = st.columns(4)
+for i, (icon, title, desc) in enumerate(services):
+    with cols[i % 4]:
+        st.markdown(f"""
+        <div class="service-card">
+            <div class="icon">{icon}</div>
+            <h3>{title}</h3>
+            <p>{desc}</p>
+        </div>
+        """, unsafe_allow_html=True)
+    if i % 4 == 3:
+        st.markdown("<br>", unsafe_allow_html=True)
 
-        col3, col4 = st.columns(2)
-        with col3:
-            loan_amount = st.number_input("अनुमानित लोन राशि (₹)", min_value=0, step=10000, value=0)
-        with col4:
-            vehicle_type = st.selectbox(
-                "वाहन प्रकार",
-                ["Commercial New Vehicle", "Commercial Used Vehicle", "Car (New)",
-                 "Car (Used)", "Equipment", "Tractor", "Other"]
-            )
+# ---------- का निवडावे आम्हाला ----------
+st.markdown("<br><h2 style='color:#fff;text-align:center;'>💡 का निवडावे Raajam AI?</h2>", unsafe_allow_html=True)
+st.markdown("""
+<div style='background:rgba(255,255,255,0.06);border-radius:16px;padding:25px;border:1px solid rgba(255,255,255,0.1);'>
+<ul style='color:#ddd;font-size:1.05rem;line-height:2;'>
+    <li>✅ <b>2+ वर्षांचा</b> प्रत्यक्ष डिजिटल मार्केटिंग अनुभव</li>
+    <li>✅ <b>400+ जाहिराती</b> तयार केल्या — प्रमाणित परिणाम</li>
+    <li>✅ <b>AI-सक्षम</b> मार्केटिंग धोरणे — स्पर्धेपेक्षा पुढे</li>
+    <li>✅ <b>नागपूरमधून</b> स्थानिक आणि जागतिक ग्राहकांना सेवा</li>
+    <li>✅ <b>पारदर्शक रिपोर्टिंग</b> — प्रत्येक रुपयाचा हिशोब</li>
+</ul>
+</div>
+""", unsafe_allow_html=True)
 
-        message = st.text_area("अतिरिक्त जानकारी (Optional)")
+# ---------- संपर्क विभाग ----------
+st.markdown("<br><h2 style='color:#fff;text-align:center;'>📞 संपर्क करा</h2>", unsafe_allow_html=True)
 
-        submitted = st.form_submit_button("✅ Submit Application")
+col_a, col_b = st.columns(2)
+with col_a:
+    st.markdown("""
+    <div style='background:rgba(255,255,255,0.08);border-radius:16px;padding:25px;border:1px solid rgba(255,255,255,0.15);'>
+        <h3 style='color:#667eea;'>📍 पत्ता</h3>
+        <p style='color:#ddd;font-size:1.05rem;line-height:1.8;'>
+            Near Medical Square,<br>
+            Nagpur (M.S.) - 440003<br>
+            Maharashtra, India
+        </p>
+        <h3 style='color:#667eea;margin-top:20px;'>📱 मोबाइल</h3>
+        <p style='color:#ddd;font-size:1.05rem;'>
+            <a href="tel:+917263971515" style='color:#8ab4f8;text-decoration:none;'>+91 7263971515</a>
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
+with col_b:
+    st.markdown("""
+    <div style='background:rgba(255,255,255,0.08);border-radius:16px;padding:25px;border:1px solid rgba(255,255,255,0.15);'>
+        <h3 style='color:#667eea;'>✉️ संपर्क फॉर्म</h3>
+        <p style='color:#ddd;'>खालील फॉर्म भरा, आम्ही लवकरच संपर्क करू.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+# स्ट्रीमलिट संपर्क फॉर्म
+with st.form("contact_form"):
+    name = st.text_input("तुमचे नाव")
+    phone = st.text_input("मोबाइल नंबर")
+    service = st.selectbox("कोणती सेवा हवी?", 
+                           ["SEO ऑप्टिमायझेशन", "सोशल मीडिया मार्केटिंग", 
+                            "Google Ads", "कंटेंट मार्केटिंग", "इतर"])
+    message = st.text_area("तुमचा संदेश")
+    submitted = st.form_submit_button("📤 संदेश पाठवा")
     if submitted:
-        if not full_name or not mobile:
-            st.error("⚠️ कृपया नाम और मोबाइल नंबर भरें।")
-        else:
-            row = [
-                datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                full_name,
-                mobile,
-                city,
-                requirement,
-                vehicle_name,
-                mfg_year,
-                loan_amount,
-                vehicle_type,
-                message,
-            ]
-            sheet = get_gsheet()
-            if sheet:
-                try:
-                    sheet.append_row(row)
-                    st.success("🎉 आपका आवेदन सफलतापूर्वक सबमिट हो गया है! हमारी टीम जल्द संपर्क करेगी।")
-                except Exception as e:
-                    st.error(f"❌ डेटा सेव करने में समस्या: {e}")
-            else:
-                st.info("आपका आवेदन रिकॉर्ड हो गया है (Google Sheet सेटअप नहीं है)। कृपया सीधे कॉल करें।")
-            st.info(f"📞 संपर्क: {BUSINESS['phones'][0]} / {BUSINESS['phones'][1]}")
+        st.success(f"धन्यवाद {name}! तुमचा संदेश मिळाला. आम्ही लवकरच {phone} वर संपर्क करू.")
 
-# ==================== TAB 2: CHAT (AI) ====================
-with tab2:
-    st.subheader("💬 AI से चैट करें")
-
-    system_prompt = f"""
-    आप {BUSINESS['name']} के एक विनम्र और सहायक डिजिटल असिस्टेंट हैं।
-    संस्थापक: {BUSINESS['founder']}
-    पता: {BUSINESS['address']}
-    फोन: {' / '.join(BUSINESS['phones'])}
-    ईमेल: {BUSINESS['email']}
-
-    सेवाएँ:
-    {BUSINESS['services']}
-
-    नियम:
-    - हमेशा हिंदी में उत्तर दें।
-    - संक्षिप्त, सहायक और सटीक उत्तर दें।
-    - लोन/EMI के सटीक आंकड़े न दें, कहें "कृपया कॉल करें"।
-    - अधिक जानकारी के लिए फोन नंबर और पता दें।
-    """
-
-    # 🔑 API Key को Secrets से पढ़ें और साफ करें
-    raw_key = st.secrets.get("GEMINI_API_KEY", "")
-    api_key = raw_key.strip().replace("\n", "").replace("\r", "")
-
-    if not api_key:
-        st.error("⚠️ GEMINI_API_KEY Secrets में सेट नहीं है। कृपया Settings → Secrets में Key डालें।")
-        st.stop()
-
-    if not api_key.isascii():
-        st.error("⚠️ API Key में गैर-ASCII अक्षर हैं (जैसे चीनी या अदृश्य वर्ण)। कृपया Secrets में Key को फिर से कॉपी-पेस्ट करें।")
-        st.stop()
-
-    # नया SDK क्लाइंट
-    client = genai.Client(api_key=api_key)
-
-    if "chat_history" not in st.session_state:
-        st.session_state.chat_history = [
-            {"role": "assistant",
-             "content": f"नमस्ते! 🙏 {BUSINESS['name']} में आपका स्वागत है। मैं आपकी क्या मदद कर सकता हूँ?"}
-        ]
-
-    for msg in st.session_state.chat_history:
-        with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
-
-    if prompt := st.chat_input("अपना प्रश्न लिखें..."):
-        st.session_state.chat_history.append({"role": "user", "content": prompt})
-        with st.chat_message("user"):
-            st.markdown(prompt)
-
-        with st.chat_message("assistant"):
-            with st.spinner("सोच रहा हूँ..."):
-                try:
-                    response = client.models.generate_content(
-                        model="gemini-3.5-flash-lite",
-                        contents=[{"role": "user", "parts": [{"text": prompt}]}],
-                        config=types.GenerateContentConfig(
-                            system_instruction=system_prompt
-                        )
-                    )
-                    reply = response.text
-                except Exception as e:
-                    reply = f"⚠️ AI उत्तर देने में असमर्थ: {str(e)}\n\nकृपया सीधे कॉल करें: {BUSINESS['phones'][0]}"
-            st.markdown(reply)
-
-        st.session_state.chat_history.append({"role": "assistant", "content": reply})
-
-# ---------------------------------------------------------------------------
-# OFFICE PHOTO SECTION
-# ---------------------------------------------------------------------------
-st.markdown("---")
-st.subheader("🏢 हमारा ऑफिस")
-if os.path.exists("office.jpg"):
-    st.image("office.jpg", caption=f"{BUSINESS['name']} - {BUSINESS['address']}", use_container_width=True)
-else:
-    st.info("ऑफिस की फोटो के लिए कृपया 'office.jpg' फ़ाइल GitHub पर अपलोड करें।")
-
-# ---------------------------------------------------------------------------
-# FOOTER
-# ---------------------------------------------------------------------------
-st.markdown(
-    f"""
-    <div style="text-align:center; color:#7a8899; font-size:0.85rem; padding:2rem 0 1rem 0; border-top:1px solid #e0e6ef; margin-top:2rem;">
-        © {datetime.now().year} {BUSINESS['name']}<br>
-        Founder: {BUSINESS['founder']} | 📱 {' / '.join(BUSINESS['phones'])} | ✉️ {BUSINESS['email']}
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+# ---------- फूटर ----------
+st.markdown("""
+<div class="footer">
+    <p style='font-size:1.1rem;color:#fff;font-weight:600;'>🚀 Raajam AI Digital Biz</p>
+    <p>सर्व डिजिटल सेवा | Near Medical Square, Nagpur (M.S.) - 440003</p>
+    <p>📱 +91 7263971515</p>
+    <p style='margin-top:15px;font-size:0.85rem;'>© 2026 Raajam AI Digital Biz. सर्व हक्क राखीव.</p>
+</div>
+""", unsafe_allow_html=True)
