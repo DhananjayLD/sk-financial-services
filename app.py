@@ -175,7 +175,7 @@ with tab2:
 
     if api_key:
         genai.configure(api_key=api_key)
-        model = genai.GenerativeModel("gemini-3.8-flash")
+        model = genai.GenerativeModel("gemini-3.5-flash-lite")
 
         system_prompt = f"""
         आप {BUSINESS['name']} के एक विनम्र और सहायक डिजिटल असिस्टेंट हैं।
