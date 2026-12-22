@@ -1,7 +1,8 @@
 import streamlit as st
 import gspread
 from google.oauth2.service_account import Credentials
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 from datetime import datetime
 import os
 
@@ -170,55 +171,57 @@ with tab1:
 with tab2:
     st.subheader("💬 AI से चैट करें")
 
-    # API Key अब सीधे कोड से ले रहे हैं
-    api_key = GEMINI_API_KEY
+    system_prompt = f"""
+    आप {BUSINESS['name']} के एक विनम्र और सहायक डिजिटल असिस्टेंट हैं।
+    संस्थापक: {BUSINESS['founder']}
+    पता: {BUSINESS['address']}
+    फोन: {' / '.join(BUSINESS['phones'])}
+    ईमेल: {BUSINESS['email']}
 
-    if api_key:
-        genai.configure(api_key=api_key)
-        model = genai.GenerativeModel("gemini-3.5-flash-lite")
+    सेवाएँ:
+    {BUSINESS['services']}
 
-        system_prompt = f"""
-        आप {BUSINESS['name']} के एक विनम्र और सहायक डिजिटल असिस्टेंट हैं।
-        संस्थापक: {BUSINESS['founder']}
-        पता: {BUSINESS['address']}
-        फोन: {' / '.join(BUSINESS['phones'])}
-        ईमेल: {BUSINESS['email']}
+    नियम:
+    - हमेशा हिंदी में उत्तर दें।
+    - संक्षिप्त, सहायक और सटीक उत्तर दें।
+    - लोन/EMI के सटीक आंकड़े न दें, कहें "कृपया कॉल करें"।
+    - अधिक जानकारी के लिए फोन नंबर और पता दें।
+    """
 
-        सेवाएँ:
-        {BUSINESS['services']}
+    # नया SDK: genai.Client से बनाएं
+    client = genai.Client(api_key=GEMINI_API_KEY)
 
-        नियम:
-        - हमेशा हिंदी में उत्तर दें।
-        - संक्षिप्त, सहायक और सटीक उत्तर दें।
-        - लोन/EMI के सटीक आंकड़े न दें, कहें "कृपया कॉल करें"।
-        - अधिक जानकारी के लिए फोन नंबर और पता दें।
-        """
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = [
+            {"role": "assistant",
+             "content": f"नमस्ते! 🙏 {BUSINESS['name']} में आपका स्वागत है। मैं आपकी क्या मदद कर सकता हूँ?"}
+        ]
 
-        if "chat_history" not in st.session_state:
-            st.session_state.chat_history = [
-                {"role": "assistant",
-                 "content": f"नमस्ते! 🙏 {BUSINESS['name']} में आपका स्वागत है। मैं आपकी क्या मदद कर सकता हूँ?"}
-            ]
+    for msg in st.session_state.chat_history:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
 
-        for msg in st.session_state.chat_history:
-            with st.chat_message(msg["role"]):
-                st.markdown(msg["content"])
+    if prompt := st.chat_input("अपना प्रश्न लिखें..."):
+        st.session_state.chat_history.append({"role": "user", "content": prompt})
+        with st.chat_message("user"):
+            st.markdown(prompt)
 
-        if prompt := st.chat_input("अपना प्रश्न लिखें..."):
-            st.session_state.chat_history.append({"role": "user", "content": prompt})
-            with st.chat_message("user"):
-                st.markdown(prompt)
-
-            with st.chat_message("assistant"):
-                with st.spinner("सोच रहा हूँ..."):
-                    full_prompt = f"{system_prompt}\n\nUser: {prompt}"
-                    response = model.generate_content(full_prompt)
+        with st.chat_message("assistant"):
+            with st.spinner("सोच रहा हूँ..."):
+                try:
+                    response = client.models.generate_content(
+                        model="gemini-3.5-flash-lite",
+                        contents=[{"role": "user", "parts": [{"text": prompt}]}],
+                        config=types.GenerateContentConfig(
+                            system_instruction=system_prompt
+                        )
+                    )
                     reply = response.text
-                st.markdown(reply)
+                except Exception as e:
+                    reply = f"⚠️ AI उत्तर देने में असमर्थ: {str(e)}\n\nकृपया सीधे कॉल करें: {BUSINESS['phones'][0]}"
+            st.markdown(reply)
 
-            st.session_state.chat_history.append({"role": "assistant", "content": reply})
-    else:
-        st.info("👆 API Key सेट नहीं है। कृपया कोड में GEMINI_API_KEY डालें।")
+        st.session_state.chat_history.append({"role": "assistant", "content": reply})
 
 # ---------------------------------------------------------------------------
 # OFFICE PHOTO SECTION
