@@ -287,10 +287,11 @@ with tab3:
                     "parents": [DRIVE_FOLDER_ID]
                 }
                 uploaded = drive_service.files().create(
-                    body=file_metadata,
-                    media_body=media,
-                    fields="id, webViewLink"
-                ).execute()
+    body=file_metadata,
+    media_body=media,
+    fields="id, webViewLink",
+    supportsAllDrives=True
+).execute()
 
                 file_id = uploaded.get("id")
                 file_link = uploaded.get("webViewLink", "")
