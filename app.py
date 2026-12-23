@@ -3,8 +3,11 @@ import gspread
 from google.oauth2.service_account import Credentials
 from google import genai
 from google.genai import types
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaIoBaseUpload, MediaIoBaseDownload
 from datetime import datetime
 import os
+import io
 
 # ---------------------------------------------------------------------------
 # PAGE CONFIG
@@ -66,6 +69,15 @@ BUSINESS = {
 }
 
 # ---------------------------------------------------------------------------
+# OWNER CREDENTIALS (सिर्फ आपको पता होना चाहिए)
+# ---------------------------------------------------------------------------
+OWNER_USERNAME = "shivkailash"
+OWNER_PASSWORD = "SK@Financial2025"   # इसे बदल लें
+
+# Google Drive में डालने के लिए फोल्डर ID
+DRIVE_FOLDER_ID = "1sss10WIAh9Y2OjsUf9VpnXnzVQhIH-3a"
+
+# ---------------------------------------------------------------------------
 # HEADER
 # ---------------------------------------------------------------------------
 st.markdown(
@@ -78,29 +90,37 @@ st.markdown(
 )
 
 # ---------------------------------------------------------------------------
-# GOOGLE SHEET SETUP
+# GOOGLE SERVICES SETUP
 # ---------------------------------------------------------------------------
-def get_gsheet():
+def get_google_services():
     try:
         creds_dict = st.secrets["gcp_service_account"]
-        creds = Credentials.from_service_account_info(
-            creds_dict,
-            scopes=[
-                "https://www.googleapis.com/auth/spreadsheets",
-                "https://www.googleapis.com/auth/drive"
-            ]
-        )
-        client = gspread.authorize(creds)
-        sheet = client.open("SK_Financial_Enquiries").sheet1
-        return sheet
+        scopes = [
+            "https://www.googleapis.com/auth/spreadsheets",
+            "https://www.googleapis.com/auth/drive"
+        ]
+        creds = Credentials.from_service_account_info(creds_dict, scopes=scopes)
+        sheets_client = gspread.authorize(creds)
+        drive_service = build("drive", "v3", credentials=creds)
+        return sheets_client, drive_service
     except Exception as e:
-        st.warning(f"⚠️ Google Sheet connection failed: {e}")
+        st.warning(f"⚠️ Google connection failed: {e}")
+        return None, None
+
+def get_sheet(sheets_client):
+    try:
+        return sheets_client.open("SK_Financial_Enquiries").sheet1
+    except Exception:
         return None
 
 # ---------------------------------------------------------------------------
 # TABS
 # ---------------------------------------------------------------------------
-tab1, tab2 = st.tabs(["📝 Loan ya Insurance ke liye Apply kare", "💬 Chat kare"])
+tab1, tab2, tab3 = st.tabs([
+    "📝 Loan ya Insurance ke liye Apply kare",
+    "💬 Chat kare",
+    "📄 Documents Upload / Download"
+])
 
 # ==================== TAB 1: APPLY FORM ====================
 with tab1:
@@ -151,7 +171,8 @@ with tab1:
                 vehicle_type,
                 message,
             ]
-            sheet = get_gsheet()
+            sheets_client, _ = get_google_services()
+            sheet = get_sheet(sheets_client) if sheets_client else None
             if sheet:
                 try:
                     sheet.append_row(row)
@@ -183,7 +204,6 @@ with tab2:
     - अधिक जानकारी के लिए फोन नंबर और पता दें।
     """
 
-    # 🔑 API Key को Secrets से पढ़ें और साफ करें
     raw_key = st.secrets.get("GEMINI_API_KEY", "")
     api_key = raw_key.strip().replace("\n", "").replace("\r", "")
 
@@ -195,7 +215,6 @@ with tab2:
         st.error("⚠️ API Key में गैर-ASCII अक्षर हैं (जैसे चीनी या अदृश्य वर्ण)। कृपया Secrets में Key को फिर से कॉपी-पेस्ट करें।")
         st.stop()
 
-    # नया SDK क्लाइंट
     client = genai.Client(api_key=api_key)
 
     if "chat_history" not in st.session_state:
@@ -229,6 +248,127 @@ with tab2:
             st.markdown(reply)
 
         st.session_state.chat_history.append({"role": "assistant", "content": reply})
+
+# ==================== TAB 3: DOCUMENTS ====================
+with tab3:
+    st.subheader("📄 दस्तावेज़ / इमेज अपलोड करें (ग्राहक के लिए)")
+
+    sheets_client, drive_service = get_google_services()
+
+    # ग्राहक अपलोड सेक्शन
+    uploaded_file = st.file_uploader(
+        "अपना दस्तावेज़ या इमेज चुनें (PDF, JPG, PNG, DOC, XLS आदि)",
+        type=["pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx"]
+    )
+    doc_type = st.selectbox(
+        "दस्तावेज़ का प्रकार",
+        ["Aadhaar Card", "PAN Card", "Driving License", "RC Book",
+         "Vehicle Insurance", "Bank Statement", "Other"]
+    )
+    uploader_name = st.text_input("अपना नाम (वैकल्पिक)")
+
+    if st.button("📤 Upload Document"):
+        if not uploaded_file:
+            st.error("⚠️ कृपया पहले फ़ाइल चुनें।")
+        elif not DRIVE_FOLDER_ID or DRIVE_FOLDER_ID == "यहाँ_अपना_Google_Drive_Folder_ID_डालें":
+            st.error("⚠️ DRIVE_FOLDER_ID सेट नहीं है। कृपया कोड में Folder ID डालें।")
+        else:
+            try:
+                file_bytes = uploaded_file.read()
+                file_name = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{uploaded_file.name}"
+
+                media = MediaIoBaseUpload(
+                    io.BytesIO(file_bytes),
+                    mimetype=uploaded_file.type or "application/octet-stream",
+                    resumable=False
+                )
+                file_metadata = {
+                    "name": file_name,
+                    "parents": [DRIVE_FOLDER_ID]
+                }
+                uploaded = drive_service.files().create(
+                    body=file_metadata,
+                    media_body=media,
+                    fields="id, webViewLink"
+                ).execute()
+
+                file_id = uploaded.get("id")
+                file_link = uploaded.get("webViewLink", "")
+
+                # Google Sheet में रिकॉर्ड करें
+                sheet = get_sheet(sheets_client) if sheets_client else None
+                if sheet:
+                    sheet.append_row([
+                        datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                        uploader_name or "Anonymous",
+                        doc_type,
+                        uploaded_file.name,
+                        file_id,
+                        file_link
+                    ])
+
+                st.success("🎉 दस्तावेज़ सफलतापूर्वक अपलोड हो गया! ओनर इसे देख सकेगा।")
+            except Exception as e:
+                st.error(f"❌ अपलोड में समस्या: {e}")
+
+    st.markdown("---")
+    st.subheader("🔒 ओनर लॉगिन (सिर्फ ओनर के लिए)")
+
+    owner_user = st.text_input("Owner Username")
+    owner_pass = st.text_input("Owner Password", type="password")
+
+    if st.button("🔓 Login as Owner"):
+        if owner_user == OWNER_USERNAME and owner_pass == OWNER_PASSWORD:
+            st.session_state["owner_logged_in"] = True
+            st.success("✅ ओनर लॉगिन सफल!")
+        else:
+            st.error("❌ गलत Username या Password")
+
+    # अगर ओनर लॉगिन है, तो दस्तावेज़ दिखाएं और डाउनलोड करने दें
+    if st.session_state.get("owner_logged_in"):
+        st.success("🔓 ओनर लॉगिन है — आप दस्तावेज़ डाउनलोड कर सकते हैं।")
+
+        sheet = get_sheet(sheets_client) if sheets_client else None
+        if sheet:
+            all_rows = sheet.get_all_values()
+            if len(all_rows) > 1:
+                # अंतिम कॉलम में file_id और file_link हैं
+                doc_rows = [r for r in all_rows if len(r) >= 6 and r[4]]
+                if doc_rows:
+                    for row in doc_rows:
+                        upload_date = row[0]
+                        up_name = row[1]
+                        doc_t = row[2]
+                        orig_name = row[3]
+                        file_id = row[4]
+
+                        st.markdown(
+                            f"**{orig_name}** — {doc_t} | अपलोडर: {up_name} | तिथि: {upload_date}"
+                        )
+                        try:
+                            request = drive_service.files().get_media(fileId=file_id)
+                            fh = io.BytesIO()
+                            downloader = MediaIoBaseDownload(fh, request)
+                            done = False
+                            while not done:
+                                _, done = downloader.next_chunk()
+                            fh.seek(0)
+
+                            st.download_button(
+                                label=f"⬇️ Download {orig_name}",
+                                data=fh.getvalue(),
+                                file_name=orig_name,
+                                mime="application/octet-stream",
+                                key=file_id
+                            )
+                        except Exception as e:
+                            st.error(f"डाउनलोड तैयार करने में समस्या: {e}")
+                else:
+                    st.info("अभी कोई दस्तावेज़ अपलोड नहीं हुआ है।")
+            else:
+                st.info("अभी कोई दस्तावेज़ अपलोड नहीं हुआ है।")
+        else:
+            st.warning("Google Sheet से कनेक्शन नहीं हो पाया।")
 
 # ---------------------------------------------------------------------------
 # OFFICE PHOTO SECTION
