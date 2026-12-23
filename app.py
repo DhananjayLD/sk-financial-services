@@ -75,7 +75,7 @@ OWNER_USERNAME = "shivkailash"
 OWNER_PASSWORD = "SK@Financial2025"   # इसे बदल लें
 
 # Google Drive में डालने के लिए फोल्डर ID
-DRIVE_FOLDER_ID = "1sss10WIAh9Y2OjsUf9VpnXnzVQhIH-3a"
+DRIVE_FOLDER_ID = "1sss10WlAn9Y2OjsUf9VpnXnzVQhIH-3a"
 
 # ---------------------------------------------------------------------------
 # HEADER
