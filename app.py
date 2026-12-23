@@ -255,6 +255,22 @@ with tab3:
 
     sheets_client, drive_service = get_google_services()
 
+    # 🔍 टेस्ट कोड: Folder ID और पहुँच की जाँच
+    st.write(f"Folder ID: `{DRIVE_FOLDER_ID}`")
+    st.write(f"Length: `{len(DRIVE_FOLDER_ID)}`")
+
+    if drive_service:
+        try:
+            folder_info = drive_service.files().get(
+                fileId=DRIVE_FOLDER_ID,
+                fields="id, name",
+                supportsAllDrives=True
+            ).execute()
+            st.success(f"✅ फ़ोल्डर मिल गया: **{folder_info['name']}**")
+        except Exception as e:
+            st.error(f"❌ फ़ोल्डर तक नहीं पहुँच सकते: {e}")
+            st.stop()
+
     # ग्राहक अपलोड सेक्शन
     uploaded_file = st.file_uploader(
         "अपना दस्तावेज़ या इमेज चुनें (PDF, JPG, PNG, DOC, XLS आदि)",
@@ -287,16 +303,15 @@ with tab3:
                     "parents": [DRIVE_FOLDER_ID]
                 }
                 uploaded = drive_service.files().create(
-    body=file_metadata,
-    media_body=media,
-    fields="id, webViewLink",
-    supportsAllDrives=True
-).execute()
+                    body=file_metadata,
+                    media_body=media,
+                    fields="id, webViewLink",
+                    supportsAllDrives=True
+                ).execute()
 
                 file_id = uploaded.get("id")
                 file_link = uploaded.get("webViewLink", "")
 
-                # Google Sheet में रिकॉर्ड करें
                 sheet = get_sheet(sheets_client) if sheets_client else None
                 if sheet:
                     sheet.append_row([
@@ -325,7 +340,6 @@ with tab3:
         else:
             st.error("❌ गलत Username या Password")
 
-    # अगर ओनर लॉगिन है, तो दस्तावेज़ दिखाएं और डाउनलोड करने दें
     if st.session_state.get("owner_logged_in"):
         st.success("🔓 ओनर लॉगिन है — आप दस्तावेज़ डाउनलोड कर सकते हैं।")
 
@@ -333,7 +347,6 @@ with tab3:
         if sheet:
             all_rows = sheet.get_all_values()
             if len(all_rows) > 1:
-                # अंतिम कॉलम में file_id और file_link हैं
                 doc_rows = [r for r in all_rows if len(r) >= 6 and r[4]]
                 if doc_rows:
                     for row in doc_rows:
