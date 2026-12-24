@@ -59,8 +59,8 @@ BUSINESS = {
     "phones": ["7767866654", "9325299666"],
     "email": "shivkailashshrivas83@gmail.com",
     "services": """
-    1. Commercial New Vehicle Loan (NBFC + Non-NBFC Banks)
-    2. Commercial Used Vehicle Loan (NBFC + Non-NBFC Banks)
+    1. Commercial New Vehicle Loan (BANK + NBFC Banks)
+    2. Commercial Used Vehicle Loan (BANK + NBFC Banks)
     3. Car Loan (New & Used)
     4. Equipment Loan (Construction, Agricultural, Industrial)
     5. Tractor Loan (New & Used)
@@ -76,7 +76,7 @@ OWNER_USERNAME = "shivkailash"
 OWNER_PASSWORD = "SK@Financial2025"
 
 # Google Drive Folder ID
-DRIVE_FOLDER_ID = "1sss10WIAh9Y2OjsUf9VpnXnzVQhIH-3a"
+DRIVE_FOLDER_ID = "1sss10WlAn9Y2OjsUf9VpnXnzVQhIH-3a"
 
 # ---------------------------------------------------------------------------
 # HEADER
