@@ -76,7 +76,7 @@ OWNER_USERNAME = "shivkailash"
 OWNER_PASSWORD = "SK@Financial2025"
 
 # Google Drive Folder ID
-DRIVE_FOLDER_ID = "1IV6EzV9YuipWBrxywXz-1mWh7H9hqa7JsBDNKQx5Q5w/edit?gid=857175160#gid=857175160"
+DRIVE_FOLDER_ID = "1IV6EzV9YuipWBrxywXz-1mWh7H9hqa7JsBDNKQx5Q5w"
 
 # ---------------------------------------------------------------------------
 # HEADER
