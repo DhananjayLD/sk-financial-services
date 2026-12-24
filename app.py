@@ -1,6 +1,7 @@
 import streamlit as st
 import gspread
-from google.oauth2.service_account import Credentials
+from google.oauth2.credentials import Credentials
+from google.auth.transport.requests import Request
 from google import genai
 from google.genai import types
 from googleapiclient.discovery import build
@@ -69,13 +70,13 @@ BUSINESS = {
 }
 
 # ---------------------------------------------------------------------------
-# OWNER CREDENTIALS (सिर्फ आपको पता होना चाहिए)
+# OWNER CREDENTIALS
 # ---------------------------------------------------------------------------
 OWNER_USERNAME = "shivkailash"
-OWNER_PASSWORD = "SK@Financial2025"   # इसे बदल लें
+OWNER_PASSWORD = "SK@Financial2025"
 
-# Google Drive में डालने के लिए फोल्डर ID
-DRIVE_FOLDER_ID = "1sss10WlAn9Y2OjsUf9VpnXnzVQhIH-3a"
+# Google Drive Folder ID
+DRIVE_FOLDER_ID = "1sss10WIAh9Y2OjsUf9VpnXnzVQhIH-3a"
 
 # ---------------------------------------------------------------------------
 # HEADER
@@ -90,16 +91,25 @@ st.markdown(
 )
 
 # ---------------------------------------------------------------------------
-# GOOGLE SERVICES SETUP
+# GOOGLE SERVICES SETUP (OAuth)
 # ---------------------------------------------------------------------------
 def get_google_services():
     try:
-        creds_dict = st.secrets["gcp_service_account"]
+        oauth = st.secrets["oauth"]
         scopes = [
-            "https://www.googleapis.com/auth/spreadsheets",
-            "https://www.googleapis.com/auth/drive"
+            "https://www.googleapis.com/auth/drive",
+            "https://www.googleapis.com/auth/spreadsheets"
         ]
-        creds = Credentials.from_service_account_info(creds_dict, scopes=scopes)
+        creds = Credentials(
+            token=None,
+            refresh_token=oauth["refresh_token"],
+            token_uri="https://oauth2.googleapis.com/token",
+            client_id=oauth["client_id"],
+            client_secret=oauth["client_secret"],
+            scopes=scopes
+        )
+        creds.refresh(Request())
+
         sheets_client = gspread.authorize(creds)
         drive_service = build("drive", "v3", credentials=creds)
         return sheets_client, drive_service
@@ -180,7 +190,7 @@ with tab1:
                 except Exception as e:
                     st.error(f"❌ डेटा सेव करने में समस्या: {e}")
             else:
-                st.info("आपका आवेदन रिकॉर्ड हो गया है (Google Sheet सेटअप नहीं है)। कृपया सीधे कॉल करें।")
+                st.info("आपका आवेदन रिकॉर्ड हो गया है। कृपया सीधे कॉल करें।")
             st.info(f"📞 संपर्क: {BUSINESS['phones'][0]} / {BUSINESS['phones'][1]}")
 
 # ==================== TAB 2: CHAT (AI) ====================
@@ -208,11 +218,11 @@ with tab2:
     api_key = raw_key.strip().replace("\n", "").replace("\r", "")
 
     if not api_key:
-        st.error("⚠️ GEMINI_API_KEY Secrets में सेट नहीं है। कृपया Settings → Secrets में Key डालें।")
+        st.error("⚠️ GEMINI_API_KEY Secrets में सेट नहीं है।")
         st.stop()
 
     if not api_key.isascii():
-        st.error("⚠️ API Key में गैर-ASCII अक्षर हैं (जैसे चीनी या अदृश्य वर्ण)। कृपया Secrets में Key को फिर से कॉपी-पेस्ट करें।")
+        st.error("⚠️ API Key में गैर-ASCII अक्षर हैं। Secrets में Key फिर से डालें।")
         st.stop()
 
     client = genai.Client(api_key=api_key)
@@ -255,23 +265,6 @@ with tab3:
 
     sheets_client, drive_service = get_google_services()
 
-    # 🔍 टेस्ट कोड: Folder ID और पहुँच की जाँच
-    st.write(f"Folder ID: `{DRIVE_FOLDER_ID}`")
-    st.write(f"Length: `{len(DRIVE_FOLDER_ID)}`")
-
-    if drive_service:
-        try:
-            folder_info = drive_service.files().get(
-                fileId=DRIVE_FOLDER_ID,
-                fields="id, name",
-                supportsAllDrives=True
-            ).execute()
-            st.success(f"✅ फ़ोल्डर मिल गया: **{folder_info['name']}**")
-        except Exception as e:
-            st.error(f"❌ फ़ोल्डर तक नहीं पहुँच सकते: {e}")
-            st.stop()
-
-    # ग्राहक अपलोड सेक्शन
     uploaded_file = st.file_uploader(
         "अपना दस्तावेज़ या इमेज चुनें (PDF, JPG, PNG, DOC, XLS आदि)",
         type=["pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx"]
@@ -286,8 +279,6 @@ with tab3:
     if st.button("📤 Upload Document"):
         if not uploaded_file:
             st.error("⚠️ कृपया पहले फ़ाइल चुनें।")
-        elif not DRIVE_FOLDER_ID or DRIVE_FOLDER_ID == "यहाँ_अपना_Google_Drive_Folder_ID_डालें":
-            st.error("⚠️ DRIVE_FOLDER_ID सेट नहीं है। कृपया कोड में Folder ID डालें।")
         else:
             try:
                 file_bytes = uploaded_file.read()
@@ -323,7 +314,7 @@ with tab3:
                         file_link
                     ])
 
-                st.success("🎉 दस्तावेज़ सफलतापूर्वक अपलोड हो गया! ओनर इसे देख सकेगा।")
+                st.success("🎉 दस्तावेज़ सफलतापूर्वक अपलोड हो गया!")
             except Exception as e:
                 st.error(f"❌ अपलोड में समस्या: {e}")
 
