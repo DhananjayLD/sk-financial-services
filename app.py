@@ -53,7 +53,7 @@ st.markdown(
 # BUSINESS INFORMATION
 # ---------------------------------------------------------------------------
 BUSINESS = {
-    "name": "SK Financial & Insurance Services",
+    "name": "SK Financial Services",
     "founder": "Mr. ShivKailash Shrivas",
     "address": "Infront of SBI Bank, Nari Road, Teka Naka, Nagpur",
     "phones": ["7767866654", "9325299666"],
