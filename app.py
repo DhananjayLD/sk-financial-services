@@ -261,23 +261,31 @@ with tab2:
 
 # ==================== TAB 3: DOCUMENTS ====================
 with tab3:
-    st.write(f"Folder ID: [{DRIVE_FOLDER_ID}]")
-st.write(f"Length: {len(DRIVE_FOLDER_ID)}")
-
-try:
-    folder_info = drive_service.files().get(
-        fileId=DRIVE_FOLDER_ID,
-        fields="id, name",
-        supportsAllDrives=True
-    ).execute()
-    st.success(f"✅ फ़ोल्डर मिल गया: {folder_info['name']}")
-except Exception as e:
-    st.error(f"❌ फ़ोल्डर तक नहीं पहुँच सकते: {e}")
-    st.stop()
     st.subheader("📄 दस्तावेज़ / इमेज अपलोड करें (ग्राहक के लिए)")
 
+    # पहले Google services प्राप्त करें
     sheets_client, drive_service = get_google_services()
 
+    # टेस्ट कोड: Folder ID और पहुँच की जाँच
+    st.write(f"Folder ID: [{DRIVE_FOLDER_ID}]")
+    st.write(f"Length: {len(DRIVE_FOLDER_ID)}")
+
+    if drive_service:
+        try:
+            folder_info = drive_service.files().get(
+                fileId=DRIVE_FOLDER_ID,
+                fields="id, name",
+                supportsAllDrives=True
+            ).execute()
+            st.success(f"✅ फ़ोल्डर मिल गया: **{folder_info['name']}**")
+        except Exception as e:
+            st.error(f"❌ फ़ोल्डर तक नहीं पहुँच सकते: {e}")
+            st.stop()
+    else:
+        st.error("❌ Google Drive सेवा उपलब्ध नहीं है। कृपया Secrets जाँचें।")
+        st.stop()
+
+    # ग्राहक अपलोड सेक्शन
     uploaded_file = st.file_uploader(
         "अपना दस्तावेज़ या इमेज चुनें (PDF, JPG, PNG, DOC, XLS आदि)",
         type=["pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx"]
