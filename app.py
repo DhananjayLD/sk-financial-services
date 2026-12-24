@@ -261,6 +261,19 @@ with tab2:
 
 # ==================== TAB 3: DOCUMENTS ====================
 with tab3:
+    st.write(f"Folder ID: [{DRIVE_FOLDER_ID}]")
+st.write(f"Length: {len(DRIVE_FOLDER_ID)}")
+
+try:
+    folder_info = drive_service.files().get(
+        fileId=DRIVE_FOLDER_ID,
+        fields="id, name",
+        supportsAllDrives=True
+    ).execute()
+    st.success(f"✅ फ़ोल्डर मिल गया: {folder_info['name']}")
+except Exception as e:
+    st.error(f"❌ फ़ोल्डर तक नहीं पहुँच सकते: {e}")
+    st.stop()
     st.subheader("📄 दस्तावेज़ / इमेज अपलोड करें (ग्राहक के लिए)")
 
     sheets_client, drive_service = get_google_services()
