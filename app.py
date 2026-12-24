@@ -59,8 +59,8 @@ BUSINESS = {
     "phones": ["7767866654", "9325299666"],
     "email": "shivkailashshrivas83@gmail.com",
     "services": """
-    1. Commercial New Vehicle Loan (BANK + NBFC Banks)
-    2. Commercial Used Vehicle Loan (BANK + NBFC Banks)
+    1. Commercial New Vehicle Loan (NBFC + Non-NBFC Banks)
+    2. Commercial Used Vehicle Loan (NBFC + Non-NBFC Banks)
     3. Car Loan (New & Used)
     4. Equipment Loan (Construction, Agricultural, Industrial)
     5. Tractor Loan (New & Used)
@@ -76,7 +76,7 @@ OWNER_USERNAME = "shivkailash"
 OWNER_PASSWORD = "SK@Financial2025"
 
 # Google Drive Folder ID
-DRIVE_FOLDER_ID = "1sss10WlAn9Y2OjsUf9VpnXnzVQhIH-3a"
+DRIVE_FOLDER_ID = "1sss10WIAh9Y2OjsUf9VpnXnzVQhIH-3a"
 
 # ---------------------------------------------------------------------------
 # HEADER
@@ -117,9 +117,15 @@ def get_google_services():
         st.warning(f"⚠️ Google connection failed: {e}")
         return None, None
 
-def get_sheet(sheets_client):
+def get_enquiry_sheet(sheets_client):
     try:
         return sheets_client.open("SK_Financial_Enquiries").sheet1
+    except Exception:
+        return None
+
+def get_documents_sheet(sheets_client):
+    try:
+        return sheets_client.open("SK_Financial_Enquiries").worksheet("SK_Documents")
     except Exception:
         return None
 
@@ -182,7 +188,7 @@ with tab1:
                 message,
             ]
             sheets_client, _ = get_google_services()
-            sheet = get_sheet(sheets_client) if sheets_client else None
+            sheet = get_enquiry_sheet(sheets_client) if sheets_client else None
             if sheet:
                 try:
                     sheet.append_row(row)
@@ -263,10 +269,9 @@ with tab2:
 with tab3:
     st.subheader("📄 दस्तावेज़ / इमेज अपलोड करें (ग्राहक के लिए)")
 
-    # पहले Google services प्राप्त करें
     sheets_client, drive_service = get_google_services()
 
-    # टेस्ट कोड: Folder ID और पहुँच की जाँच
+    # Folder test
     st.write(f"Folder ID: [{DRIVE_FOLDER_ID}]")
     st.write(f"Length: {len(DRIVE_FOLDER_ID)}")
 
@@ -324,7 +329,8 @@ with tab3:
                 file_id = uploaded.get("id")
                 file_link = uploaded.get("webViewLink", "")
 
-                sheet = get_sheet(sheets_client) if sheets_client else None
+                # डेटा अब अलग शीट में सेव होगा
+                sheet = get_documents_sheet(sheets_client) if sheets_client else None
                 if sheet:
                     sheet.append_row([
                         datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -355,7 +361,7 @@ with tab3:
     if st.session_state.get("owner_logged_in"):
         st.success("🔓 ओनर लॉगिन है — आप दस्तावेज़ डाउनलोड कर सकते हैं।")
 
-        sheet = get_sheet(sheets_client) if sheets_client else None
+        sheet = get_documents_sheet(sheets_client) if sheets_client else None
         if sheet:
             all_rows = sheet.get_all_values()
             if len(all_rows) > 1:
