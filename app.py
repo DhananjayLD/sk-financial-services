@@ -14,7 +14,7 @@ import io
 # PAGE CONFIG
 # ---------------------------------------------------------------------------
 st.set_page_config(
-    page_title="SK Financial & Insurance Services",
+    page_title="SK Financial Services",
     page_icon="💼",
     layout="wide",
     initial_sidebar_state="collapsed",
